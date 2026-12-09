@@ -18,6 +18,7 @@ import {
     updateRole,
     deleteRole,
 } from "./roles.service";
+import { checkAdminMiddleWear, jwtMiddleware } from "../../middlewear/auth.middlewear";
 
 const rolesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -25,6 +26,7 @@ const rolesRoutes = new Hono<{ Bindings: Bindings }>();
 rolesRoutes.post(
     "/",
     zValidator("json", validateRole, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const prisma = await createPrisma(c.env.DB);
         const data = c.req.valid("json");
@@ -37,6 +39,7 @@ rolesRoutes.post(
 // 2. Get all roles (with optional search and pagination)
 rolesRoutes.get(
     "/",
+    checkAdminMiddleWear,
     zValidator("query", validateRoleQuery, (result) => handleValidationError(result as any)),
     async (c) => {
         const prisma = await createPrisma(c.env.DB);
@@ -91,6 +94,7 @@ rolesRoutes.patch(
     "/:id",
     zValidator("param", validateRoleIdParam, (result) => handleValidationError(result as any)),
     zValidator("json", validateUpdateRole, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const data = c.req.valid("json");
@@ -109,6 +113,7 @@ rolesRoutes.patch(
 rolesRoutes.delete(
     "/:id",
     zValidator("param", validateRoleIdParam, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const prisma = await createPrisma(c.env.DB);

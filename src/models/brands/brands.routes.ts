@@ -18,6 +18,7 @@ import {
     updateBrand,
     deleteBrand,
 } from "./brands.service";
+import { checkAdminMiddleWear } from "../../middlewear/auth.middlewear";
 
 const brandsRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -25,6 +26,7 @@ const brandsRoutes = new Hono<{ Bindings: Bindings }>();
 brandsRoutes.post(
     "/",
     zValidator("json", validateBrand, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const prisma = await createPrisma(c.env.DB);
         const data = c.req.valid("json");
@@ -91,6 +93,7 @@ brandsRoutes.patch(
     "/:id",
     zValidator("param", validateBrandIdParam, (result) => handleValidationError(result as any)),
     zValidator("json", validateUpdateBrand, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const data = c.req.valid("json");
@@ -109,6 +112,7 @@ brandsRoutes.patch(
 brandsRoutes.delete(
     "/:id",
     zValidator("param", validateBrandIdParam, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const prisma = await createPrisma(c.env.DB);

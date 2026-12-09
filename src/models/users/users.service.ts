@@ -19,7 +19,7 @@ export const createUser = async (data: CreateUserTypes, prisma: PrismaClient) =>
             password: hashedPassword,
             role: {
                 connect: {
-                    name: "user",
+                    slug: "USER",
                 },
             },
             //This will be changed when pushing to production as for now i do not have a registered domain email to use to send email, also will implement otp via sms.
@@ -53,7 +53,7 @@ export const loginUser = async (data: LoginUserTypes, c: any) => {
                 select: {
                     id: true,
                     name: true,
-                    slug: true
+                    slug: true 
                 }
             },
             password: true,

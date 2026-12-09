@@ -1,10 +1,22 @@
 import { Hono } from 'hono'
 import routes from './routes'
 import { HTTPException } from 'hono/http-exception'
+import { cors } from 'hono/cors';
 
 export type Bindings = CloudflareBindings;
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+const corsOptions = {
+  origin: "*",
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  exposeHeaders: ['Content-Length'],
+  maxAge: 600,
+};
+
+app.use(cors(corsOptions));
 
 app.get('/', (c) => {
   return c.text('Hello Hono!')

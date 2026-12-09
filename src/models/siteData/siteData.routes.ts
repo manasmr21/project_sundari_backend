@@ -16,6 +16,7 @@ import {
 } from "./siteData.service";
 import { handleValidationError } from "../../utils/helpers/zod.helper";
 import { HTTPException } from "hono/http-exception";
+import { checkAdminMiddleWear } from "../../middlewear/auth.middlewear";
 
 const siteDataRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -23,6 +24,7 @@ const siteDataRoutes = new Hono<{ Bindings: Bindings }>();
 siteDataRoutes.post(
     "/",
     zValidator("json", validateSiteData, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const prisma = await createPrisma(c.env.DB);
         const data = c.req.valid("json");
@@ -63,6 +65,7 @@ siteDataRoutes.patch(
     "/:id",
     zValidator("param", validateSiteDataIdParam, (result) => handleValidationError(result as any)),
     zValidator("json", validateUpdateSiteData, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const data = c.req.valid("json");
@@ -84,6 +87,7 @@ siteDataRoutes.patch(
 siteDataRoutes.delete(
     "/:id",
     zValidator("param", validateSiteDataIdParam, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const prisma = await createPrisma(c.env.DB);

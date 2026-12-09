@@ -18,6 +18,7 @@ import {
     updateSubCategory,
     deleteSubCategory,
 } from "./subCategories.service";
+import { checkAdminMiddleWear } from "../../middlewear/auth.middlewear";
 
 const subCategoriesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -25,6 +26,7 @@ const subCategoriesRoutes = new Hono<{ Bindings: Bindings }>();
 subCategoriesRoutes.post(
     "/",
     zValidator("json", validateSubCategory, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const prisma = await createPrisma(c.env.DB);
         const data = c.req.valid("json");
@@ -91,6 +93,7 @@ subCategoriesRoutes.patch(
     "/:id",
     zValidator("param", validateSubCategoryIdParam, (result) => handleValidationError(result as any)),
     zValidator("json", validateUpdateSubCategory, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const data = c.req.valid("json");
@@ -109,6 +112,7 @@ subCategoriesRoutes.patch(
 subCategoriesRoutes.delete(
     "/:id",
     zValidator("param", validateSubCategoryIdParam, (result) => handleValidationError(result as any)),
+    checkAdminMiddleWear,
     async (c) => {
         const { id } = c.req.valid("param");
         const prisma = await createPrisma(c.env.DB);
